@@ -36,6 +36,25 @@ Required session env vars for authenticated operations:
 - optional for future use: `FOCUS_TODO_JSESSIONID`
 - optional override: `FOCUS_TODO_CLIENT_ID`
 
+How to extract them from the logged-in extension:
+- Open the Focus To-Do extension page
+- Open DevTools for that page
+- Run:
+
+```js
+JSON.stringify({
+  FOCUS_TODO_ACCT: localStorage.getItem('cookie.ACCT'),
+  FOCUS_TODO_NAME: localStorage.getItem('cookie.NAME'),
+  FOCUS_TODO_PID: localStorage.getItem('cookie.PID'),
+  FOCUS_TODO_UID: localStorage.getItem('cookie.UID'),
+  FOCUS_TODO_JSESSIONID: localStorage.getItem('cookie.JSESSIONID')
+}, null, 2)
+```
+
+Recommended local storage for testing:
+- save them in `/home/openclaw/.openclaw/workspace-personal-os/projects/focus-todo-integration/.env`
+- run commands with `./scripts/run-with-env.sh src/cli.js ...`
+
 Reverse-engineered backend behavior:
 - Login: `POST https://app.hk1.focustodo.net/v63/user/login`
 - Sync: `POST https://app.hk1.focustodo.net/v64/sync`

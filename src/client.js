@@ -151,10 +151,8 @@ export class FocusTodoClient {
     if (!account) throw new Error('acct is required to start a pomodoro');
     const end = focusEndDate ?? nowMs() + 25 * 60 * 1000;
     const form = { acct: account, focusEndDate: end };
-    const [v61, v63] = await Promise.all([
-      this.request('POST', '/v61/user', { form }),
-      this.request('POST', '/v63/user', { form }),
-    ]);
+    const v61 = await this.request('POST', 'https://app.hk1.focustodo.net/v61/user', { form });
+    const v63 = await this.request('POST', 'https://app.hk1.focustodo.net/v63/user', { form });
     return { focusEndDate: end, v61, v63 };
   }
 
@@ -163,10 +161,8 @@ export class FocusTodoClient {
     if (!account) throw new Error('acct is required to stop a pomodoro');
     const end = nowMs();
     const form = { acct: account, focusEndDate: end };
-    const [v61, v63] = await Promise.all([
-      this.request('POST', '/v61/user', { form }),
-      this.request('POST', '/v63/user', { form }),
-    ]);
+    const v61 = await this.request('POST', 'https://app.hk1.focustodo.net/v61/user', { form });
+    const v63 = await this.request('POST', 'https://app.hk1.focustodo.net/v63/user', { form });
     return { focusEndDate: end, v61, v63 };
   }
 

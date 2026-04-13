@@ -53,6 +53,36 @@ Set env vars for an authenticated session when using sync and pomodoro operation
 - `FOCUS_TODO_JSESSIONID` (currently stored, not yet actively applied)
 - optional: `FOCUS_TODO_CLIENT_ID`
 
+### How to get env values from the logged-in extension
+
+Open the Focus To-Do extension UI, open DevTools for that extension page, then run this in the console:
+
+```js
+JSON.stringify({
+  FOCUS_TODO_ACCT: localStorage.getItem('cookie.ACCT'),
+  FOCUS_TODO_NAME: localStorage.getItem('cookie.NAME'),
+  FOCUS_TODO_PID: localStorage.getItem('cookie.PID'),
+  FOCUS_TODO_UID: localStorage.getItem('cookie.UID'),
+  FOCUS_TODO_JSESSIONID: localStorage.getItem('cookie.JSESSIONID')
+}, null, 2)
+```
+
+Store them in a local `.env` file at the repo root:
+
+```env
+FOCUS_TODO_ACCT=...
+FOCUS_TODO_NAME=...
+FOCUS_TODO_PID=...
+FOCUS_TODO_UID=...
+FOCUS_TODO_JSESSIONID=...
+```
+
+Then run commands through the helper wrapper that loads `.env`:
+
+```bash
+./scripts/run-with-env.sh src/cli.js create-project --name "Focus MCP"
+```
+
 Examples:
 
 ```bash
