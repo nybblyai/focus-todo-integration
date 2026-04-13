@@ -77,6 +77,13 @@ npm run cli -- stop-pomodoro
 - Some fields may need refinement after more captures.
 - Do not commit credentials, cookies, or extension storage dumps.
 
+## Workspace skill
+
+This repo is paired with a workspace skill here:
+- `/home/openclaw/.openclaw/workspace-personal-os/skills/focus-todo`
+
+That skill is the current OpenClaw-facing entry point while this repo holds the versioned integration code.
+
 ## Next steps
 
 - Add response decoding for sync reconciliation
