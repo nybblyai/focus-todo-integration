@@ -15,8 +15,10 @@ Read `references/usage.md` when you need the current CLI commands, env vars, or 
 1. Confirm the user wants a Focus To-Do operation or wants to improve the integration.
 2. Prefer the local integration CLI for real operations before editing code.
 3. If auth-backed commands are needed, verify the required `FOCUS_TODO_*` env vars are present in the shell context or ask the user to provide the missing session values.
-4. For product work on the integration itself, edit the repo in `projects/focus-todo-integration`, run tests, and keep changes small and reviewable.
-5. If a requested operation is unsupported, implement it in the integration repo first, then test it through the CLI.
+4. Treat the skill as an evolving spec while the app is still unstable: reflect findings, document new backend behavior, and leave clear TODOs where assumptions are still provisional.
+5. For product work on the integration itself, edit the repo in `projects/focus-todo-integration`, run tests, and keep changes small and reviewable.
+6. If the repo skill is updated, sync it into the live workspace skill with `./scripts/sync-skill.sh` from the repo root.
+7. If a requested operation is unsupported, implement it in the integration repo first, then test it through the CLI.
 
 ## Current command surface
 
@@ -41,4 +43,5 @@ Typical commands:
 - Do not write credentials into repo files, tests, or commits.
 - Do not paste raw captured passwords, cookies, or localStorage dumps back into chat.
 - Keep reverse-engineered assumptions labeled clearly in code and docs.
+- Prefer reflective documentation over false certainty while the backend contract is still moving.
 - Prefer the skill + CLI path for now; treat plugin work as a later promotion step after the flows are stable.

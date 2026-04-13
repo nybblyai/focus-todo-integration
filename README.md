@@ -88,6 +88,12 @@ Workspace skill path used by OpenClaw right now:
 
 For now, the workspace skill is the live OpenClaw entry point, and the in-repo `skill/` directory is the versioned source copy.
 
+Sync repo skill -> live workspace skill with:
+
+```bash
+./scripts/sync-skill.sh
+```
+
 ## Next steps
 
 - Add response decoding for sync reconciliation
