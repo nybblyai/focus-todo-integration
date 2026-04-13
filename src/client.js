@@ -10,6 +10,17 @@ import {
   nowMs,
   toFormBody,
 } from './models.js';
+import {
+  filterCompletedTasks,
+  filterPlannedTasks,
+  filterTasksByLabel,
+  filterTasksByProject,
+  filterThisWeekTasks,
+  filterTodayTasks,
+  filterTomorrowTasks,
+  reconstructCurrentState,
+  summarizeTasks,
+} from './state.js';
 
 function parseMaybeJson(text) {
   if (!text) return null;
@@ -92,6 +103,96 @@ export class FocusTodoClient {
     });
 
     return this.request('POST', '/v64/sync', { form: payload });
+  }
+
+  async readDelta({ timestamp } = {}) {
+    if (timestamp == null) throw new Error('timestamp is required for readDelta');
+    return this.sync({ timestamp, projects: [], tasks: [], subtasks: [], pomodoros: [], schedules: [] });
+  }
+
+  async readAll({ initialTimestamp = 1 } = {}) {
+    const response = await this.readDelta({ timestamp: initialTimestamp });
+    const data = response.data ?? {};
+    return {
+      response,
+      timestamp: data.timestamp ?? initialTimestamp,
+      projects: data.projects ?? [],
+      tasks: data.tasks ?? [],
+      subtasks: data.subtasks ?? [],
+      pomodoros: data.pomodoros ?? [],
+      schedules: data.schedules ?? [],
+    };
+  }
+
+  async readCurrentState({ timestamps = [1] } = {}) {
+    const deltas = [];
+    for (const timestamp of timestamps) {
+      const snapshot = await this.readAll({ initialTimestamp: timestamp });
+      deltas.push(snapshot);
+    }
+
+    const current = reconstructCurrentState(deltas);
+    return {
+      timestamps,
+      deltas,
+      ...current,
+    };
+  }
+
+  async getTodaySnapshot({ timestamps = [1], includeOverdue = true } = {}) {
+    const current = await this.readCurrentState({ timestamps });
+    const tasks = filterTodayTasks(current.tasks, { includeOverdue });
+    return {
+      ...current,
+      tasks,
+      subtasks: current.subtasks.filter((subtask) => tasks.some((task) => task.id === subtask.taskId)),
+    };
+  }
+
+  async getTaskSummary({ view = 'today', timestamps = [1], includeOverdue = true, projectId, labelId } = {}) {
+    const current = await this.readCurrentState({ timestamps });
+    const labels = current.projects.filter((item) => item.type === 3000);
+    let tasks;
+
+    switch (view) {
+      case 'today':
+        tasks = filterTodayTasks(current.tasks, { includeOverdue });
+        break;
+      case 'tomorrow':
+        tasks = filterTomorrowTasks(current.tasks);
+        break;
+      case 'this-week':
+        tasks = filterThisWeekTasks(current.tasks, { includeOverdue });
+        break;
+      case 'planned':
+        tasks = filterPlannedTasks(current.tasks);
+        break;
+      case 'completed':
+        tasks = filterCompletedTasks(current.tasks);
+        break;
+      case 'project':
+        tasks = filterTasksByProject(current.tasks, projectId);
+        break;
+      case 'label':
+        tasks = filterTasksByLabel(current.tasks, labelId);
+        break;
+      case 'tasks':
+      default:
+        tasks = current.tasks;
+        break;
+    }
+
+    const relevantSubtasks = current.subtasks.filter((subtask) => tasks.some((task) => task.id === subtask.taskId));
+    return {
+      view,
+      timestamps,
+      count: tasks.length,
+      tasks: summarizeTasks(tasks, {
+        projects: current.projects,
+        labels,
+        subtasks: relevantSubtasks,
+      }),
+    };
   }
 
   async createProject(input) {

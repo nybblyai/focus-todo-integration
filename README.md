@@ -40,6 +40,8 @@ This project currently provides:
 - sync request construction
 - helpers to build projects, labels, tasks, subtasks
 - pomodoro start/stop hooks based on observed backend calls
+- delta reads plus current-state reconstruction
+- compact task summaries by view, project, and label
 - a small CLI surface for local experimentation
 
 ## CLI usage
@@ -98,6 +100,13 @@ npm run cli -- start-pomodoro
 npm run cli -- pause-pomodoro
 npm run cli -- resume-pomodoro
 npm run cli -- stop-pomodoro
+npm run cli -- summary --view today --timestamps 1,1776073511865
+npm run cli -- summary --view tomorrow --timestamps 1,1776073511865
+npm run cli -- summary --view this-week --timestamps 1,1776073511865
+npm run cli -- summary --view planned --timestamps 1,1776073511865
+npm run cli -- summary --view completed --timestamps 1,1776073511865
+npm run cli -- summary --view project --projectId PROJECT_ID --timestamps 1,1776073511865
+npm run cli -- summary --view label --labelId LABEL_ID --timestamps 1,1776073511865
 ```
 
 ## Important caveats
@@ -126,6 +135,7 @@ Sync repo skill -> live workspace skill with:
 
 ## Next steps
 
+- Remove manual timestamp selection by introducing automatic reconstruction checkpoints
 - Add response decoding for sync reconciliation
 - Confirm task completion and pause/resume semantics
 - Add label attach/detach convenience helpers

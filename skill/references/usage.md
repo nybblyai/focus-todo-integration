@@ -6,6 +6,9 @@ Repo:
 Current capabilities in the integration repo:
 - probe servers
 - login request shaping
+- delta reads
+- current-state reconstruction
+- compact task summaries by view
 - create project
 - create label
 - create task
@@ -17,6 +20,13 @@ Current capabilities in the integration repo:
 
 Current CLI examples:
 - `node src/cli.js probe`
+- `node src/cli.js summary --view today --timestamps 1,1776073511865`
+- `node src/cli.js summary --view tomorrow --timestamps 1,1776073511865`
+- `node src/cli.js summary --view this-week --timestamps 1,1776073511865`
+- `node src/cli.js summary --view planned --timestamps 1,1776073511865`
+- `node src/cli.js summary --view completed --timestamps 1,1776073511865`
+- `node src/cli.js summary --view project --projectId PROJECT_ID --timestamps 1,1776073511865`
+- `node src/cli.js summary --view label --labelId LABEL_ID --timestamps 1,1776073511865`
 - `node src/cli.js create-project --name "Focus MCP"`
 - `node src/cli.js create-label --name "backend"`
 - `node src/cli.js create-task --name "Map sync payloads" --projectId PROJECT_ID`
@@ -58,9 +68,12 @@ Recommended local storage for testing:
 Reverse-engineered backend behavior:
 - Login: `POST https://app.hk1.focustodo.net/v63/user/login`
 - Sync: `POST https://app.hk1.focustodo.net/v64/sync`
+- `/v64/sync` behaves as a delta feed keyed by `timestamp`, not a naive fetch-all endpoint
+- Current-state reads require reconstructing objects across sync history and filtering out deleted items
 - Pomodoro lifecycle also touches:
   - `POST /v61/user`
   - `POST /v63/user`
 - Normal projects use `type: 1000`
 - Labels use `type: 3000`
 - `task.tags` is a comma-separated string of label ids
+- Current timestamp usage is still manual and should be automated later

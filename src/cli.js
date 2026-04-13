@@ -70,6 +70,53 @@ async function main() {
       return;
     }
 
+    case 'read-all': {
+      const result = await client.readAll({
+        initialTimestamp: args.timestamp ? Number(args.timestamp) : 1,
+      });
+      console.log(JSON.stringify(result, null, 2));
+      return;
+    }
+
+    case 'read-current': {
+      const timestamps = (args.timestamps || args.timestamp || '1')
+        .split(',')
+        .map((value) => Number(value.trim()))
+        .filter((value) => Number.isFinite(value));
+      const result = await client.readCurrentState({ timestamps });
+      console.log(JSON.stringify(result, null, 2));
+      return;
+    }
+
+    case 'today': {
+      const timestamps = (args.timestamps || args.timestamp || '1')
+        .split(',')
+        .map((value) => Number(value.trim()))
+        .filter((value) => Number.isFinite(value));
+      const result = await client.getTodaySnapshot({
+        timestamps,
+        includeOverdue: args.includeOverdue !== 'false',
+      });
+      console.log(JSON.stringify(result, null, 2));
+      return;
+    }
+
+    case 'summary': {
+      const timestamps = (args.timestamps || args.timestamp || '1')
+        .split(',')
+        .map((value) => Number(value.trim()))
+        .filter((value) => Number.isFinite(value));
+      const result = await client.getTaskSummary({
+        view: args.view || 'today',
+        timestamps,
+        includeOverdue: args.includeOverdue !== 'false',
+        projectId: args.projectId,
+        labelId: args.labelId,
+      });
+      console.log(JSON.stringify(result, null, 2));
+      return;
+    }
+
     case 'create-project': {
       const project = await client.createProject({
         name: args.name || args._[1],
@@ -169,6 +216,10 @@ async function main() {
         'Commands:',
         '  probe',
         '  login --account <email> --password <password>',
+        '  read-all [--timestamp <ms>]',
+        '  read-current [--timestamps <ms1,ms2,...>]',
+        '  today [--timestamps <ms1,ms2,...>] [--includeOverdue true|false]',
+        '  summary --view <today|tomorrow|this-week|planned|completed|tasks|project|label> [--timestamps <ms1,ms2,...>] [--projectId <id>] [--labelId <id>] [--includeOverdue true|false]',
         '  create-project --name <name> [--color <hex>] [--order <n>]',
         '  create-label --name <name> [--color <hex>] [--order <n>]',
         '  create-task --name <name> [--projectId <id>] [--deadline <ms>] [--estimate <n>] [--interval <seconds>] [--tags <csv>]',
