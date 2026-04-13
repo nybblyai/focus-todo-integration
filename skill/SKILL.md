@@ -13,12 +13,14 @@ Read `references/usage.md` when you need the current CLI commands, env vars, or 
 ## Workflow
 
 1. Prefer the local integration CLI for real reads and writes before editing code.
-2. If auth-backed commands are needed, verify the required `FOCUS_TODO_*` env vars are present in the shell context or ask the user to provide the missing session values.
-3. Keep the skill compact. Put detailed behavior, examples, and backend notes in `references/usage.md`.
-4. Treat the skill as an evolving spec while the app is still unstable: reflect findings, document new backend behavior, and leave clear TODOs where assumptions are still provisional.
-5. For integration changes, edit the repo in `projects/focus-todo-integration`, run tests, and keep changes small and reviewable.
-6. If the repo skill is updated, sync it into the live workspace skill with `./scripts/sync-skill.sh` from the repo root.
-7. If a requested operation is unsupported, implement it in the integration repo first, then test it through the CLI.
+2. For daily plans, "add to today", or explicitly tracked work, prefer creating or updating the task in Focus To-Do with the correct project, labels, and due date.
+3. If auth-backed commands are needed, verify the required `FOCUS_TODO_*` env vars are present in the shell context or ask the user to provide the missing session values.
+4. Keep the skill compact. Put detailed behavior, examples, and backend notes in `references/usage.md`.
+5. Treat the skill as an evolving spec while the app is still unstable: reflect findings, document new backend behavior, and leave clear TODOs where assumptions are still provisional.
+6. If Focus To-Do behavior fails or changes, log the failure in the integration repo, fix the workflow if possible, then update docs and the skill so future runs improve.
+7. For integration changes, edit the repo in `projects/focus-todo-integration`, run tests, and keep changes small and reviewable.
+8. If the repo skill is updated, sync it into the live workspace skill with `./scripts/sync-skill.sh` from the repo root.
+9. If a requested operation is unsupported, implement it in the integration repo first, then test it through the CLI.
 
 ## Current command surface
 
