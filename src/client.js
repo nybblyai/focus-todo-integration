@@ -21,6 +21,12 @@ import {
   reconstructCurrentState,
   summarizeTasks,
 } from './state.js';
+import {
+  getReconstructionTimestamps,
+  loadCheckpoints,
+  mergeCheckpointTimestamp,
+  saveCheckpoints,
+} from './checkpoints.js';
 
 function parseMaybeJson(text) {
   if (!text) return null;
@@ -41,6 +47,7 @@ export class FocusTodoClient {
     fetchImpl = globalThis.fetch,
     session = {},
     clientId,
+    checkpointPath,
   } = {}) {
     if (!fetchImpl) throw new Error('A fetch implementation is required');
     this.baseUrl = baseUrl.replace(/\/$/, '');
@@ -54,6 +61,27 @@ export class FocusTodoClient {
       uid: session.uid,
       jsessionid: session.jsessionid,
     };
+    this.checkpointPath = checkpointPath;
+  }
+
+  async loadCheckpointState() {
+    return loadCheckpoints(this.checkpointPath);
+  }
+
+  async saveCheckpointState(state) {
+    await saveCheckpoints(state, this.checkpointPath);
+  }
+
+  async rememberTimestamp(timestamp) {
+    const state = await this.loadCheckpointState();
+    const next = mergeCheckpointTimestamp(state, Number(timestamp));
+    await this.saveCheckpointState(next);
+    return next;
+  }
+
+  async getAutoTimestamps() {
+    const state = await this.loadCheckpointState();
+    return getReconstructionTimestamps(state);
   }
 
   setSession(next) {
@@ -113,9 +141,11 @@ export class FocusTodoClient {
   async readAll({ initialTimestamp = 1 } = {}) {
     const response = await this.readDelta({ timestamp: initialTimestamp });
     const data = response.data ?? {};
+    const timestamp = data.timestamp ?? initialTimestamp;
+    await this.rememberTimestamp(timestamp);
     return {
       response,
-      timestamp: data.timestamp ?? initialTimestamp,
+      timestamp,
       projects: data.projects ?? [],
       tasks: data.tasks ?? [],
       subtasks: data.subtasks ?? [],
@@ -124,22 +154,23 @@ export class FocusTodoClient {
     };
   }
 
-  async readCurrentState({ timestamps = [1] } = {}) {
+  async readCurrentState({ timestamps } = {}) {
+    const effectiveTimestamps = timestamps?.length ? timestamps : await this.getAutoTimestamps();
     const deltas = [];
-    for (const timestamp of timestamps) {
+    for (const timestamp of effectiveTimestamps) {
       const snapshot = await this.readAll({ initialTimestamp: timestamp });
       deltas.push(snapshot);
     }
 
     const current = reconstructCurrentState(deltas);
     return {
-      timestamps,
+      timestamps: effectiveTimestamps,
       deltas,
       ...current,
     };
   }
 
-  async getTodaySnapshot({ timestamps = [1], includeOverdue = true } = {}) {
+  async getTodaySnapshot({ timestamps, includeOverdue = true } = {}) {
     const current = await this.readCurrentState({ timestamps });
     const tasks = filterTodayTasks(current.tasks, { includeOverdue });
     return {
@@ -149,7 +180,7 @@ export class FocusTodoClient {
     };
   }
 
-  async getTaskSummary({ view = 'today', timestamps = [1], includeOverdue = true, projectId, labelId } = {}) {
+  async getTaskSummary({ view = 'today', timestamps, includeOverdue = true, projectId, labelId } = {}) {
     const current = await this.readCurrentState({ timestamps });
     const labels = current.projects.filter((item) => item.type === 3000);
     let tasks;

@@ -85,6 +85,8 @@ Then run commands through the helper wrapper that loads `.env`:
 ./scripts/run-with-env.sh src/cli.js create-project --name "Focus MCP"
 ```
 
+For read summaries, timestamps can be omitted after the client has learned checkpoints from prior reads. Checkpoints are stored locally under `.focus-todo/checkpoints.json` and are not committed.
+
 Examples:
 
 ```bash
@@ -100,13 +102,14 @@ npm run cli -- start-pomodoro
 npm run cli -- pause-pomodoro
 npm run cli -- resume-pomodoro
 npm run cli -- stop-pomodoro
-npm run cli -- summary --view today --timestamps 1,1776073511865
-npm run cli -- summary --view tomorrow --timestamps 1,1776073511865
-npm run cli -- summary --view this-week --timestamps 1,1776073511865
-npm run cli -- summary --view planned --timestamps 1,1776073511865
-npm run cli -- summary --view completed --timestamps 1,1776073511865
-npm run cli -- summary --view project --projectId PROJECT_ID --timestamps 1,1776073511865
-npm run cli -- summary --view label --labelId LABEL_ID --timestamps 1,1776073511865
+npm run cli -- summary --view today
+npm run cli -- summary --view tomorrow
+npm run cli -- summary --view this-week
+npm run cli -- summary --view planned
+npm run cli -- summary --view completed
+npm run cli -- summary --view tasks
+npm run cli -- summary --view project --projectId PROJECT_ID
+npm run cli -- summary --view label --labelId LABEL_ID
 ```
 
 ## Important caveats

@@ -102,10 +102,13 @@ async function main() {
     }
 
     case 'summary': {
-      const timestamps = (args.timestamps || args.timestamp || '1')
-        .split(',')
-        .map((value) => Number(value.trim()))
-        .filter((value) => Number.isFinite(value));
+      const rawTimestamps = args.timestamps || args.timestamp;
+      const timestamps = rawTimestamps
+        ? rawTimestamps
+            .split(',')
+            .map((value) => Number(value.trim()))
+            .filter((value) => Number.isFinite(value))
+        : undefined;
       const result = await client.getTaskSummary({
         view: args.view || 'today',
         timestamps,
@@ -220,6 +223,7 @@ async function main() {
         '  read-current [--timestamps <ms1,ms2,...>]',
         '  today [--timestamps <ms1,ms2,...>] [--includeOverdue true|false]',
         '  summary --view <today|tomorrow|this-week|planned|completed|tasks|project|label> [--timestamps <ms1,ms2,...>] [--projectId <id>] [--labelId <id>] [--includeOverdue true|false]',
+        '  # timestamps are optional once checkpoints have been learned',
         '  create-project --name <name> [--color <hex>] [--order <n>]',
         '  create-label --name <name> [--color <hex>] [--order <n>]',
         '  create-task --name <name> [--projectId <id>] [--deadline <ms>] [--estimate <n>] [--interval <seconds>] [--tags <csv>]',

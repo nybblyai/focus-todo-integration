@@ -20,13 +20,14 @@ Current capabilities in the integration repo:
 
 Current CLI examples:
 - `node src/cli.js probe`
-- `node src/cli.js summary --view today --timestamps 1,1776073511865`
-- `node src/cli.js summary --view tomorrow --timestamps 1,1776073511865`
-- `node src/cli.js summary --view this-week --timestamps 1,1776073511865`
-- `node src/cli.js summary --view planned --timestamps 1,1776073511865`
-- `node src/cli.js summary --view completed --timestamps 1,1776073511865`
-- `node src/cli.js summary --view project --projectId PROJECT_ID --timestamps 1,1776073511865`
-- `node src/cli.js summary --view label --labelId LABEL_ID --timestamps 1,1776073511865`
+- `node src/cli.js summary --view today`
+- `node src/cli.js summary --view tomorrow`
+- `node src/cli.js summary --view this-week`
+- `node src/cli.js summary --view planned`
+- `node src/cli.js summary --view completed`
+- `node src/cli.js summary --view tasks`
+- `node src/cli.js summary --view project --projectId PROJECT_ID`
+- `node src/cli.js summary --view label --labelId LABEL_ID`
 - `node src/cli.js create-project --name "Focus MCP"`
 - `node src/cli.js create-label --name "backend"`
 - `node src/cli.js create-task --name "Map sync payloads" --projectId PROJECT_ID`
@@ -64,6 +65,7 @@ JSON.stringify({
 Recommended local storage for testing:
 - save them in `/home/openclaw/.openclaw/workspace-personal-os/projects/focus-todo-integration/.env`
 - run commands with `./scripts/run-with-env.sh src/cli.js ...`
+- learned reconstruction checkpoints are stored locally in `.focus-todo/checkpoints.json`
 
 Reverse-engineered backend behavior:
 - Login: `POST https://app.hk1.focustodo.net/v63/user/login`
@@ -76,4 +78,4 @@ Reverse-engineered backend behavior:
 - Normal projects use `type: 1000`
 - Labels use `type: 3000`
 - `task.tags` is a comma-separated string of label ids
-- Current timestamp usage is still manual and should be automated later
+- Reconstruction timestamps can now be learned and reused automatically from local checkpoints
