@@ -8,7 +8,7 @@ description: Interact with the reverse-engineered Focus To-Do backend through th
 Use the local integration repo as the execution surface:
 - `/home/openclaw/.openclaw/workspace-personal-os/projects/focus-todo-integration`
 
-Read `references/usage.md` when you need the current CLI commands, env vars, or backend notes.
+Read `references/usage.md` for command examples, env setup, and backend notes.
 
 ## Workflow
 
@@ -22,27 +22,12 @@ Read `references/usage.md` when you need the current CLI commands, env vars, or 
 8. If the repo skill is updated, sync it into the live workspace skill with `./scripts/sync-skill.sh` from the repo root.
 9. If a requested operation is unsupported, implement it in the integration repo first, then test it through the CLI.
 
-## Current command surface
+## Execution surface
 
 Run commands from:
 - `/home/openclaw/.openclaw/workspace-personal-os/projects/focus-todo-integration`
 
-Typical commands:
-- `node src/cli.js summary --view today --timestamps 1,1776073511865`
-- `node src/cli.js summary --view tomorrow --timestamps 1,1776073511865`
-- `node src/cli.js summary --view this-week --timestamps 1,1776073511865`
-- `node src/cli.js summary --view project --projectId PROJECT_ID --timestamps 1,1776073511865`
-- `node src/cli.js summary --view label --labelId LABEL_ID --timestamps 1,1776073511865`
-- `node src/cli.js create-project --name "Focus MCP"`
-- `node src/cli.js create-label --name "backend"`
-- `node src/cli.js create-task --name "Map sync payloads" --projectId PROJECT_ID`
-- `node src/cli.js create-subtask --task '{"id":"TASK_ID"}' --name "child"`
-- `node src/cli.js attach-labels --task '{"id":"TASK_ID","tags":""}' --labels LABEL_ID`
-- `node src/cli.js mark-done --task '{"id":"TASK_ID"}'`
-- `node src/cli.js start-pomodoro`
-- `node src/cli.js pause-pomodoro`
-- `node src/cli.js resume-pomodoro`
-- `node src/cli.js stop-pomodoro`
+Use `references/usage.md` for the concrete command set.
 
 ## Guardrails
 
