@@ -1,0 +1,47 @@
+# Focus To-Do integration reference
+
+Repo:
+- `/home/openclaw/.openclaw/workspace-personal-os/projects/focus-todo-integration`
+
+Current capabilities in the integration repo:
+- probe servers
+- login request shaping
+- create project
+- create label
+- create task
+- create subtask
+- update task fields
+- attach labels
+- mark task done
+- start, pause, resume, stop pomodoro
+
+Current CLI examples:
+- `node src/cli.js probe`
+- `node src/cli.js create-project --name "Focus MCP"`
+- `node src/cli.js create-label --name "backend"`
+- `node src/cli.js create-task --name "Map sync payloads" --projectId PROJECT_ID`
+- `node src/cli.js create-subtask --task '{"id":"TASK_ID"}' --name "child"`
+- `node src/cli.js attach-labels --task '{"id":"TASK_ID","tags":""}' --labels LABEL_ID`
+- `node src/cli.js mark-done --task '{"id":"TASK_ID"}'`
+- `node src/cli.js start-pomodoro`
+- `node src/cli.js pause-pomodoro`
+- `node src/cli.js resume-pomodoro`
+- `node src/cli.js stop-pomodoro`
+
+Required session env vars for authenticated operations:
+- `FOCUS_TODO_ACCT`
+- `FOCUS_TODO_NAME`
+- `FOCUS_TODO_PID`
+- `FOCUS_TODO_UID`
+- optional for future use: `FOCUS_TODO_JSESSIONID`
+- optional override: `FOCUS_TODO_CLIENT_ID`
+
+Reverse-engineered backend behavior:
+- Login: `POST https://app.hk1.focustodo.net/v63/user/login`
+- Sync: `POST https://app.hk1.focustodo.net/v64/sync`
+- Pomodoro lifecycle also touches:
+  - `POST /v61/user`
+  - `POST /v63/user`
+- Normal projects use `type: 1000`
+- Labels use `type: 3000`
+- `task.tags` is a comma-separated string of label ids
