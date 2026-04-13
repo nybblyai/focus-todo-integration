@@ -1,0 +1,12 @@
+{
+  "name": "focus-todo-integration",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Focus To-Do backend integration experiments for OpenClaw",
+  "scripts": {
+    "start": "node src/index.js",
+    "cli": "node src/cli.js",
+    "test": "node --test"
+  }
+}
